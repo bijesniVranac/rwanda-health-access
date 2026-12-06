@@ -34,7 +34,6 @@ def read(name):
 
 pop = np.nan_to_num(read("pop_2026_100m.tif"))
 ours = read("tt_primary_min_100m.tif")
-ours_any = read("tt_any_min_100m.tif")
 mapt = read("map_walk_tt_2020_100m.tif")  # MAP resampled (nearest) to our grid
 alloc_map = read("map_walk_tt_2020_100m.tif")
 
@@ -49,12 +48,10 @@ def bands(tt, w):
 
 res["pct_population_by_band"] = {
     "this_study_primary": bands(ours[m], pop[m]),
-    "this_study_any": bands(ours_any[m], pop[m]),
     "MAP_2020_walking": bands(mapt[m], pop[m]),
 }
 res["pop_weighted_mean_min"] = {
     "this_study_primary": round(float(np.average(ours[m], weights=pop[m])), 1),
-    "this_study_any": round(float(np.average(ours_any[m], weights=pop[m])), 1),
     "MAP_2020_walking": round(float(np.average(mapt[m], weights=pop[m])), 1),
 }
 

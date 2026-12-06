@@ -59,7 +59,8 @@ All analysis is in **EPSG:32735 (WGS 84 / UTM 35S)** on one aligned **100 m grid
      Duplicates are removed when type matches and the "core" name (generic words removed) is similar
      within 1.5 km, identical within 10 km, or any name within 250 m. 389 cross-source duplicates found
      (median offset 28 m); OSM coordinates replace WHO coordinates where WHO was not GPS-based.
-     Result: **1,003 facilities**: 547 health centres, 105 hospitals, 165 health posts, 101 clinics, 85 unclassified.
+     Result: **652 facilities used in the analysis: 547 health centres and 105 hospitals.** Health posts,
+     private clinics and unclassified records were identified during the merge and then excluded (see Limitations).
 2. **Friction surface** ([`03_friction.py`](scripts/03_friction.py))
    - Base speed: 5 km/h on roads, 4.5 on tracks, 4 on paths and footways (any OSM line crossing the cell);
      off-road by WorldCover class (built-up 5, grassland/bare 3.5, cropland/shrub 3, tree cover 2, wetland 1.5 km/h).
@@ -69,8 +70,8 @@ All analysis is in **EPSG:32735 (WGS 84 / UTM 35S)** on one aligned **100 m grid
    - Barriers: lakes, reservoirs, river polygons and the five largest rivers, except where a road crosses.
      Travel is confined to Rwanda.
 3. **Cost-distance** ([`04_cost_distance.py`](scripts/04_cost_distance.py)): **GRASS `r.cost`** with Knight's
-   move through QGIS Processing, for three destination sets: health centre or hospital (main result),
-   hospital only, and any facility including health posts and clinics (sensitivity).
+   move through QGIS Processing, for two destination sets: health centre or hospital (main result) and
+   hospital only.
 4. **Zonal statistics** ([`05_zonal_stats.py`](scripts/05_zonal_stats.py)): population in 0-30, 30-60,
    60-120 and >120 min bands, nationally and per district; population-weighted mean times; district ranking.
 5. **Validation** ([`06_validation.py`](scripts/06_validation.py)) against MAP 2020 and published figures.
@@ -89,7 +90,6 @@ All analysis is in **EPSG:32735 (WGS 84 / UTM 35S)** on one aligned **100 m grid
 
 Population-weighted mean: **42 min**. To a **hospital** the picture changes completely:
 mean **131 min**, **74 %** of people more than an hour away and **50 %** more than two hours.
-Counting health posts and private clinics too, the share beyond 60 min falls to 18.7 %.
 
 **Worst-served districts (share of population > 60 min from a health centre or hospital)**
 
@@ -121,10 +121,12 @@ sit between MAP and the self-reported survey figures, closer to the official ave
 
 ## Limitations
 
-- **Facility list completeness.** WHO/KEMRI dates from 2019; Rwanda has since opened 1,000+ second-generation
-  health posts, of which only 165 are mapped. Health posts are therefore excluded from the main result
-  (sensitivity: 18.7 % > 60 min including them). Some newer health centres may be missing or duplicated
-  under different names; facility type is inferred from names.
+- **Only health centres and hospitals are included.** Health posts and private clinics are excluded from the
+  analysis: Rwanda has opened 1,000+ second-generation health posts since 2019, but only about 165 are mapped
+  in the open data used here, so including them would measure mapping coverage rather than access. Because
+  health posts offer basic care closer to home, real access to *some* care is better than shown here.
+- **Facility list completeness.** WHO/KEMRI dates from 2019. Some newer health centres may be missing or
+  duplicated under different names; facility type is inferred from names.
 - **Walking only, and modelled.** No motorbike taxis, ambulances or seasonal effects; roads that become
   impassable in rainy seasons are treated as usable all year. Speeds are literature-based assumptions,
   not GPS measurements; the isotropic Tobler model ignores uphill/downhill asymmetry.

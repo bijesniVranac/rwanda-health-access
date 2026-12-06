@@ -71,7 +71,7 @@ for f in districts["features"]:
     f["geometry"] = json.loads(json.dumps(f["geometry"]), parse_float=lambda x: round(float(x), 5))
 
 f = gpd.read_file(GPKG, layer="health_facilities").to_crs(4326)
-f = f[f.facility_type.isin(["health centre", "hospital", "health post"])]
+f = f[f.facility_type.isin(["health centre", "hospital"])]
 f["lon"], f["lat"] = f.geometry.x.round(5), f.geometry.y.round(5)
 facilities = {"type": "FeatureCollection", "features": [
     {"type": "Feature", "geometry": {"type": "Point", "coordinates": [r.lon, r.lat]},

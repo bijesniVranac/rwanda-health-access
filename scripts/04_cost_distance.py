@@ -10,7 +10,8 @@ Input cost = friction_min_per_cell_100m.tif (minutes to cross one 100 m cell).
 Scenarios (destinations)
   primary   health centres + hospitals (main result)
   hospital  hospitals only
-  any       health posts + health centres + hospitals + clinics (sensitivity)
+Health posts and private clinics are not destinations: the health-post list is far from
+complete (165 mapped of 1,000+), so including them would bias results by mapping coverage.
 
 Facilities that fall on a non-traversable cell (water, outside the mask) are moved to the
 nearest traversable cell before the run; the shift is recorded in the QA report.
@@ -38,7 +39,6 @@ COG = ["COMPRESS=DEFLATE", "PREDICTOR=YES", "NUM_THREADS=ALL_CPUS"]
 SCENARIOS = {
     "primary": ["health centre", "hospital"],
     "hospital": ["hospital"],
-    "any": ["health post", "health centre", "hospital", "clinic"],
 }
 
 fr_ds = gdal.Open(str(PROC / "friction_min_per_cell_100m.tif"))

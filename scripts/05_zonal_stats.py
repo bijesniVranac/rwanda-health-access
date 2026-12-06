@@ -55,7 +55,7 @@ for did, fid in zip(dist.did, ogr_ids):
 did_r = mem.GetRasterBand(1).ReadAsArray()
 
 rows_nat, results = [], {}
-for scen in ["primary", "hospital", "any"]:
+for scen in ["primary", "hospital"]:
     tt, _ = read(f"tt_{scen}_min_100m.tif")
     df = pd.DataFrame({"did": did_r.ravel(), "pop": pop.ravel(), "tt": tt.ravel()})
     df = df[(df["pop"] > 0) & (df.did > 0)]
