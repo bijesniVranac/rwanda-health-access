@@ -1,0 +1,37 @@
+{
+  "cells_compared_100m": 1822111,
+  "population_compared": 14714654,
+  "pct_population_by_band": {
+    "this_study_primary": {
+      "0_30": 38.13,
+      "30_60": 37.65,
+      "60_120": 23.0,
+      "gt120": 1.22
+    },
+    "this_study_any": {
+      "0_30": 43.7,
+      "30_60": 37.58,
+      "60_120": 18.15,
+      "gt120": 0.57
+    },
+    "MAP_2020_walking": {
+      "0_30": 53.58,
+      "30_60": 39.23,
+      "60_120": 7.06,
+      "gt120": 0.13
+    }
+  },
+  "pop_weighted_mean_min": {
+    "this_study_primary": 42.5,
+    "this_study_any": 37.9,
+    "MAP_2020_walking": 30.4
+  },
+  "km_blocks_compared": 22185,
+  "pearson_r_1km": 0.785,
+  "spearman_rho_1km": 0.789,
+  "median_difference_min_ours_minus_map": 14.1,
+  "pop_weighted_mean_abs_diff_min": 14.9,
+  "district_spearman_pct_gt60": 0.593,
+  "district_spearman_mean_tt": 0.603,
+  "top10_overlap": 5
+}

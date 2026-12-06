@@ -1,0 +1,14 @@
+# Large raw inputs: re-download with scripts/01_download.py
+data/raw/*
+!data/raw/SOURCES.md
+# Large intermediate rasters (re-created by scripts 02-04)
+data/processed/*.tif
+# Working GeoPackage is ~120 MB (OSM roads); results are in rwanda_healthcare_results.gpkg
+data/processed/rwanda_healthcare.gpkg
+data/processed/*.gpkg-wal
+data/processed/*.gpkg-shm
+data/processed/_tmp/
+data/processed/*.vrt
+*.aux.xml
+__pycache__/
+*.qgz~

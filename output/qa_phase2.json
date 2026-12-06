@@ -1,0 +1,78 @@
+{
+  "road_cells_pct": 17.3,
+  "water_cells": 365817,
+  "barrier_cells": 363119,
+  "road_crossings_through_water_cells": 2698,
+  "slope_mean_pct": 13.8,
+  "slope_factor_mean": 0.755,
+  "slope_factor_p5_p50_p95": [
+    0.35,
+    0.8,
+    1.006
+  ],
+  "speed_kmh_p5_p50_p95": [
+    0.86,
+    2.56,
+    4.94
+  ],
+  "friction_min_per_cell_p5_p50_p95": [
+    1.21,
+    2.35,
+    6.96
+  ],
+  "parameters": {
+    "road_speed_kmh": {
+      "5.0": [
+        "trunk",
+        "trunk_link",
+        "primary",
+        "primary_link",
+        "secondary",
+        "secondary_link",
+        "tertiary",
+        "tertiary_link",
+        "unclassified",
+        "residential",
+        "living_street",
+        "service",
+        "pedestrian",
+        "unknown"
+      ],
+      "4.5": [
+        "track",
+        "track_grade1",
+        "track_grade2",
+        "track_grade3",
+        "track_grade4",
+        "track_grade5"
+      ],
+      "4.0": [
+        "path",
+        "footway",
+        "bridleway",
+        "cycleway",
+        "steps"
+      ]
+    },
+    "landcover_speed_kmh": {
+      "10": 2.0,
+      "20": 3.0,
+      "30": 3.5,
+      "40": 3.0,
+      "50": 5.0,
+      "60": 3.5,
+      "70": 1.0,
+      "80": 0.0,
+      "90": 1.5,
+      "95": 1.0,
+      "100": 2.5
+    },
+    "barrier_rivers": [
+      "Akagera",
+      "Nyabarongo",
+      "Akanyaru",
+      "Ruzizi",
+      "Mukungwa"
+    ]
+  }
+}

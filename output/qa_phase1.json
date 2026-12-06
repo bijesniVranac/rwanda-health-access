@@ -1,0 +1,97 @@
+{
+  "adm0_country_invalid_geometries_fixed": 0,
+  "adm1_provinces_invalid_geometries_fixed": 0,
+  "adm2_districts_invalid_geometries_fixed": 0,
+  "districts_count": 30,
+  "provinces_count": 5,
+  "country_area_km2": 23719.2,
+  "grid": {
+    "crs": "EPSG:32735",
+    "res_m": 100,
+    "extent": [
+      702000.0,
+      9680900.0,
+      938900.0,
+      9889100.0
+    ],
+    "cols": 2369,
+    "rows": 2082
+  },
+  "population_source_total": 14731895,
+  "population_grid_total_before_rescale": 14731895,
+  "population_rescale_factor": 1.0,
+  "rasters_aligned": {
+    "pop_2026_100m.tif": true,
+    "dem_100m.tif": true,
+    "worldcover_100m.tif": true,
+    "map_walk_tt_2020_100m.tif": true
+  },
+  "dem_min_max_m": [
+    834.1327514648438,
+    4490.53955078125
+  ],
+  "dem_nodata_cells": 0,
+  "worldcover_classes": {
+    "10": 1366959,
+    "20": 563715,
+    "30": 1323295,
+    "40": 1190262,
+    "50": 88608,
+    "60": 2526,
+    "80": 334221,
+    "90": 62672
+  },
+  "osm_roads_invalid_geometries_fixed": 0,
+  "osm_roads_count": 178455,
+  "osm_road_km_by_class": {
+    "residential": 23471.0,
+    "unclassified": 21746.0,
+    "path": 16615.0,
+    "footway": 12820.0,
+    "secondary": 4130.0,
+    "track": 2986.0,
+    "primary": 1802.0,
+    "tertiary": 1275.0,
+    "trunk": 1152.0,
+    "service": 708.0,
+    "track_grade2": 76.0,
+    "track_grade4": 54.0,
+    "track_grade3": 39.0,
+    "unknown": 22.0,
+    "cycleway": 10.0,
+    "track_grade5": 7.0,
+    "steps": 6.0,
+    "pedestrian": 5.0,
+    "living_street": 4.0,
+    "trunk_link": 3.0,
+    "primary_link": 1.0,
+    "bridleway": 1.0,
+    "secondary_link": 1.0,
+    "tertiary_link": 0.0
+  },
+  "osm_waterways_invalid_geometries_fixed": 0,
+  "osm_waterways_count": 14381,
+  "osm_water_areas_invalid_geometries_fixed": 0,
+  "osm_water_areas_count": 1223,
+  "who_rwanda_records": 572,
+  "who_missing_coords": 0,
+  "healthsites_records": 1359,
+  "healthsites_after_removing_pharmacies_labs_dentists": 865,
+  "healthsites_internal_duplicates_removed": 44,
+  "who_internal_duplicates_removed": 0,
+  "cross_source_matches": 389,
+  "cross_source_match_median_dist_m": 27.849895276433166,
+  "facilities_outside_rwanda_removed": 1,
+  "facilities_merged_by_type": {
+    "health centre": 547,
+    "health post": 165,
+    "hospital": 105,
+    "clinic": 101,
+    "unclassified": 85
+  },
+  "facilities_merged_by_source": {
+    "WHO/KEMRI 2019": 571,
+    "healthsites.io/OSM": 432
+  },
+  "facilities_missing_name": 19
+}

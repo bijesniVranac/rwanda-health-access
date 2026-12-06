@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rwanda: walking time to health facilities</title>
+<link href="https://unpkg.com/maplibre-gl@5/dist/maplibre-gl.css" rel="stylesheet">
+<script src="https://unpkg.com/maplibre-gl@5/dist/maplibre-gl.js"></script>
+<style>
+  html, body { margin: 0; height: 100%; font-family: "Segoe UI", system-ui, -apple-system, Roboto, sans-serif; color: #222; }
+  #map { position: absolute; inset: 0; }
+  .panel { position: absolute; background: rgba(255,255,255,.95); border-radius: 8px;
+           box-shadow: 0 1px 6px rgba(0,0,0,.18); padding: 14px 16px; z-index: 2; }
+  #info { top: 12px; left: 12px; max-width: 360px; }
+  #info h1 { font-size: 19px; line-height: 1.25; margin: 0 0 6px; }
+  #info p { font-size: 13px; color: #444; margin: 0 0 10px; line-height: 1.4; }
+  #legend { bottom: 28px; left: 12px; font-size: 13px; min-width: 230px; }
+  #legend h3 { font-size: 13px; margin: 10px 0 6px; } #legend h3:first-child { margin-top: 0; }
+  .row { display: flex; align-items: center; gap: 8px; margin: 3px 0; }
+  .sw { width: 18px; height: 12px; border: 1px solid rgba(0,0,0,.25); }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: #1a1a1a; border: 1px solid #fff; margin: 0 5px; }
+  .sq { width: 10px; height: 10px; background: #e31a1c; border: 1px solid #fff; margin: 0 4px; }
+  .post { width: 6px; height: 6px; border-radius: 50%; background: #41b6c4; border: 1px solid #fff; margin: 0 6px; }
+  .toggles label { display: block; font-size: 13px; margin: 3px 0; cursor: pointer; }
+  .maplibregl-popup-content { font-size: 13px; line-height: 1.45; padding: 10px 12px; }
+  .maplibregl-popup-content h4 { margin: 0 0 4px; font-size: 14px; }
+  .maplibregl-popup-content table { border-collapse: collapse; }
+  .maplibregl-popup-content td { padding: 1px 8px 1px 0; } .maplibregl-popup-content td:last-child { text-align: right; font-weight: 600; }
+  .src { font-size: 11px; color: #666; margin-top: 8px; }
+  @media (max-width: 640px) { #info { max-width: calc(100% - 56px); } #info p.long { display: none; } }
+</style>
+</head>
+<body>
+<div id="map"></div>
+<div id="info" class="panel">
+  <h1 id="headline">1 in 4 Rwandans live more than an hour’s walk from a health centre</h1>
+  <p class="long">Modelled walking time to the nearest health centre or hospital for 14.7 million people (WorldPop 2026),
+     using a 100 m cost-distance model with roads, land cover, slope and water barriers. Click a district or a facility for details.</p>
+  <div class="toggles">
+    <label><input type="radio" name="tt" value="primary" checked> Walking time to health centre or hospital</label>
+    <label><input type="radio" name="tt" value="hospital"> Walking time to hospital only</label>
+    <label><input type="radio" name="tt" value="choro"> District share more than 60 min away</label>
+    <label><input type="checkbox" id="fac" checked> Show health facilities</label>
+  </div>
+  <div class="src">Data: WorldPop, WHO/KEMRI, healthsites.io, OpenStreetMap, ESA WorldCover, Copernicus DEM, geoBoundaries. Basemap: OpenFreeMap © OpenMapTiles © OpenStreetMap contributors.</div>
+</div>
+<div id="legend" class="panel"></div>
+<script>
+const TT = { primary: { url: "__TT_PRIMARY__", corners: __CORNERS__ }, hospital: { url: "__TT_HOSPITAL__", corners: __CORNERS_H__ } };
+const DISTRICTS = __DISTRICTS__;
+const FACILITIES = __FACILITIES__;
+const TT_CLASSES = [["#fde725", "0–30 min"], ["#5ec962", "30–60 min"], ["#21918c", "60–120 min"], ["#3b528b", "More than 120 min"]];
+const CHORO = [[0, "#ffffb2", "0–10%"], [10, "#fecc5c", "10–20%"], [20, "#fd8d3c", "20–30%"], [30, "#f03b20", "30–40%"], [40, "#bd0026", "40–50%"]];
+
+const map = new maplibregl.Map({
+  container: "map", style: "https://tiles.openfreemap.org/styles/positron",
+  bounds: [[28.85, -2.86], [30.9, -1.04]], fitBoundsOptions: { padding: { top: 40, bottom: 40, left: 380, right: 40 } }
+});
+map.addControl(new maplibregl.NavigationControl(), "top-right");
+map.addControl(new maplibregl.ScaleControl({ unit: "metric" }), "bottom-right");
+
+// 'style.load' (not 'load'): add data as soon as the style is ready, without waiting for every basemap tile
+map.once("style.load", () => {
+  const firstSymbol = map.getStyle().layers.find(l => l.type === "symbol")?.id;
+  for (const k of ["primary", "hospital"]) {
+    map.addSource("tt-" + k, { type: "image", url: TT[k].url, coordinates: TT[k].corners });
+    map.addLayer({ id: "tt-" + k, type: "raster", source: "tt-" + k,
+      paint: { "raster-opacity": 0.82, "raster-resampling": "nearest", "raster-fade-duration": 0 },
+      layout: { visibility: k === "primary" ? "visible" : "none" } }, firstSymbol);
+  }
+  map.addSource("districts", { type: "geojson", data: DISTRICTS });
+  const step = ["step", ["get", "primary_pct_gt60"], CHORO[0][1]];
+  CHORO.slice(1).forEach(c => step.push(c[0], c[1]));
+  map.addLayer({ id: "choro", type: "fill", source: "districts", paint: { "fill-color": step, "fill-opacity": 0.85 },
+                 layout: { visibility: "none" } }, firstSymbol);
+  map.addLayer({ id: "district-fill", type: "fill", source: "districts", paint: { "fill-color": "#000", "fill-opacity": 0 } });
+  map.addLayer({ id: "district-line", type: "line", source: "districts", paint: { "line-color": "#ffffff", "line-width": 1.2 } });
+  map.addLayer({ id: "district-hover", type: "line", source: "districts", paint: { "line-color": "#111", "line-width": 2.2 },
+                 filter: ["==", ["get", "name"], ""] });
+  map.addSource("fac", { type: "geojson", data: FACILITIES });
+  map.addLayer({ id: "fac-post", type: "circle", source: "fac", filter: ["==", ["get", "type"], "health post"], minzoom: 9,
+    paint: { "circle-radius": 2.5, "circle-color": "#41b6c4", "circle-stroke-color": "#fff", "circle-stroke-width": 0.8 } });
+  map.addLayer({ id: "fac-hc", type: "circle", source: "fac", filter: ["==", ["get", "type"], "health centre"],
+    paint: { "circle-radius": ["interpolate", ["linear"], ["zoom"], 7, 2, 12, 5], "circle-color": "#1a1a1a",
+             "circle-stroke-color": "#fff", "circle-stroke-width": 0.8 } });
+  map.addLayer({ id: "fac-hosp", type: "circle", source: "fac", filter: ["==", ["get", "type"], "hospital"],
+    paint: { "circle-radius": ["interpolate", ["linear"], ["zoom"], 7, 4, 12, 8], "circle-color": "#e31a1c",
+             "circle-stroke-color": "#fff", "circle-stroke-width": 1.2 } });
+
+  const facLayers = ["fac-hosp", "fac-hc", "fac-post"];
+  map.on("click", e => {
+    const f = map.queryRenderedFeatures(e.point, { layers: facLayers.filter(l => map.getLayer(l)) })[0];
+    if (f) {
+      const p = f.properties;
+      new maplibregl.Popup().setLngLat(f.geometry.coordinates).setHTML(
+        `<h4>${p.name}</h4>${p.type[0].toUpperCase() + p.type.slice(1)}<br>District: ${p.district}<br><span style="color:#666">Source: ${p.source}</span>`).addTo(map);
+      return;
+    }
+    const d = map.queryRenderedFeatures(e.point, { layers: ["district-fill"] })[0];
+    if (!d) return;
+    const p = d.properties, fmt = v => Number(v).toLocaleString("en-US", { maximumFractionDigits: 0 });
+    new maplibregl.Popup().setLngLat(e.lngLat).setHTML(
+      `<h4>${p.name} <span style="font-weight:400;color:#666">· ${p.province}</span></h4>
+       <table>
+        <tr><td>Population (2026)</td><td>${fmt(p.population)}</td></tr>
+        <tr><td colspan="2" style="padding-top:5px;color:#666">To health centre or hospital</td></tr>
+        <tr><td>Mean walking time</td><td>${p.primary_mean_tt_min} min</td></tr>
+        <tr><td>More than 30 min</td><td>${p.primary_pct_gt30}%</td></tr>
+        <tr><td>More than 60 min</td><td>${p.primary_pct_gt60}%</td></tr>
+        <tr><td>More than 120 min</td><td>${p.primary_pct_gt120}%</td></tr>
+        <tr><td colspan="2" style="padding-top:5px;color:#666">To hospital</td></tr>
+        <tr><td>Mean walking time</td><td>${p.hospital_mean_tt_min} min</td></tr>
+        <tr><td>More than 60 min</td><td>${p.hospital_pct_gt60}%</td></tr>
+       </table><div style="margin-top:5px;color:#666">Rank ${fmt(p.rank_primary_gt60)} of 30 (worst = 1)</div>`).addTo(map);
+  });
+  for (const l of [...facLayers, "district-fill"]) {
+    map.on("mouseenter", l, () => map.getCanvas().style.cursor = "pointer");
+    map.on("mouseleave", l, () => map.getCanvas().style.cursor = "");
+  }
+  map.on("mousemove", "district-fill", e => map.setFilter("district-hover", ["==", ["get", "name"], e.features[0].properties.name]));
+  map.on("mouseleave", "district-fill", () => map.setFilter("district-hover", ["==", ["get", "name"], ""]));
+
+  document.querySelectorAll("input[name=tt]").forEach(r => r.addEventListener("change", () => setMode(r.value)));
+  document.getElementById("fac").addEventListener("change", e => facLayers.forEach(l =>
+    map.setLayoutProperty(l, "visibility", e.target.checked ? "visible" : "none")));
+  setMode("primary");
+});
+
+function setMode(m) {
+  map.setLayoutProperty("tt-primary", "visibility", m === "primary" ? "visible" : "none");
+  map.setLayoutProperty("tt-hospital", "visibility", m === "hospital" ? "visible" : "none");
+  map.setLayoutProperty("choro", "visibility", m === "choro" ? "visible" : "none");
+  let h = "";
+  if (m === "choro") {
+    h += "<h3>Population more than 60 min<br>from a health centre or hospital</h3>";
+    CHORO.forEach(c => h += `<div class="row"><span class="sw" style="background:${c[1]}"></span>${c[2]}</div>`);
+  } else {
+    h += `<h3>Walking time to nearest ${m === "primary" ? "health centre or hospital" : "hospital"}</h3>`;
+    TT_CLASSES.forEach(c => h += `<div class="row"><span class="sw" style="background:${c[0]}"></span>${c[1]}</div>`);
+  }
+  h += `<h3>Health facilities</h3>
+        <div class="row"><span class="sq" style="border-radius:50%"></span>Hospital</div>
+        <div class="row"><span class="dot"></span>Health centre</div>
+        <div class="row"><span class="post"></span>Health post (zoom in; incomplete)</div>`;
+  document.getElementById("legend").innerHTML = h;
+}
+</script>
+</body>
+</html>
